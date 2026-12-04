@@ -1,0 +1,44 @@
+# ==========================================================
+# 🚀 pyside-orbit 企业级打包配置
+# ==========================================================
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyside-orbit"
+version = "0.1.0"
+description = "A stunning, GPU-accelerated desktop application for PySide6."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "eagleye-china", email = "zdt168@sina.cn" }]
+dependencies = ["PySide6>=6.6", "openai>=1.0", "markdown>=3.5"]
+
+[project.urls]
+Homepage = "https://github.com/eagleye-china/PySide-Orbit"
+Repository = "https://github.com/eagleye-china/PySide-Orbit"
+Issues = "https://github.com/eagleye-china/PySide-Orbit/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"pyside_orbit" = [
+    "ui/*.qml",
+    "qml/*.qml",
+    "resources/*"
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
+ignore = ["N802", "E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true

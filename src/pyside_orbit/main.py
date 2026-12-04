@@ -1,0 +1,3 @@
+"""Desktop entry point."""
+import sys
+# 桌面端代码...
