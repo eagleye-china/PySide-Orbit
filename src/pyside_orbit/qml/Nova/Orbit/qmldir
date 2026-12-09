@@ -1,0 +1,47 @@
+# src/pyside_orbit/qml/Nova/Orbit/qmldir
+# pyside-orbit 提升库专属模块：13 项自研提升组合壳 + 2 项提升控件（15 类型）
+# 模块 URI：Nova.Orbit（与 Nova.* 同族；组件内部 import Nova.Controls/Services/Design 由底层 nova 提供）
+# 边界：NovaWindow / NovaMediaPlayer（1.18.0 App Extensions 对标 QWindow/QMediaPlayer）留 nova，不迁。
+# 内部耦合整组迁移：NovaDE→NovaAgent · NovaCopilot→NovaAgent+NovaDE · NovaOrbit→NovaChat。
+# a11y：13 项组合壳全部 decorative 布局骨架（语义由注入槽位承担）；NovaDataGrid 为 interactive
+#       （Accessible.Table，可读名取 a11yLabel → title，键盘路径与焦点环在真身内部）。
+# T58（2026-12-09）：NovaDataGrid 自 nova Nova.Controls 迁入 —— 唯一物理实现在此，
+#       nova 侧同名薄转发壳（`@orbit-forward`）保老 import 零破坏。
+# ── 物理分组（12-09 T60）────────────────────────────────────────────
+# 13 个提升组合壳 → LayoutShell/　|　1 个提升控件 NovaDataGrid → Controls/
+# 模块 URI 恒为 Nova.Orbit（单一模块），子目录只是物理归档，不影响 import 写法；
+# 与 nova 的 LayoutShell 目录同构：壳归 LayoutShell/、数据控件归 Controls/。
+# 概念域 ≠ 物理目录 ≠ 模块 URI —— 消费者永远只写 `import Nova.Orbit`。
+module Nova.Orbit
+
+# 独立页壳 / 多端根壳（4）
+NovaSetupWizard 1.0 LayoutShell/NovaSetupWizard.qml
+NovaDesktop 1.0 LayoutShell/NovaDesktop.qml
+NovaMobile 1.0 LayoutShell/NovaMobile.qml
+NovaFlexLayout 1.0 LayoutShell/NovaFlexLayout.qml
+
+# AI 对话主窗口 / 智能组合根（5）
+NovaChat 1.0 LayoutShell/NovaChat.qml
+NovaAgent 1.0 LayoutShell/NovaAgent.qml
+NovaDE 1.0 LayoutShell/NovaDE.qml
+NovaCopilot 1.0 LayoutShell/NovaCopilot.qml
+NovaAIReport 1.0 LayoutShell/NovaAIReport.qml
+
+# 自研概念工作台（4）
+NovaOrbit 1.0 LayoutShell/NovaOrbit.qml
+NovaIncubator 1.0 LayoutShell/NovaIncubator.qml
+NovaKiosk 1.0 LayoutShell/NovaKiosk.qml
+NovaSmart 1.0 LayoutShell/NovaSmart.qml
+
+# ── T58 · 提升控件（2026-12-09 自 nova Nova.Controls 迁入）────────────
+# NovaDataGrid 企业级数据网格：TableView 真虚拟化 + Python 数据管道（pyside_orbit.datagrid）
+# + 列级委托 / 内联编辑 / severity 染色 / 列显隐 / 键盘导航。
+# 注意：nova.Controls 仍导出同名转发壳，消费方二选一：`import Nova.Orbit` 用本真身，
+#       或 `import Nova.Controls` 走转发壳（等价）；两者同时裸 import 时须限定 `Orbit.NovaDataGrid`。
+NovaDataGrid 1.0 Controls/NovaDataGrid.qml
+
+# ── 0.3.0 ·「三象」NovaSegmented（2026-12-09）─────────────────────────
+# 分段选择器（Segmented Control）：单一轨道 + 单滑块 + N 段命中区，滑块平滑滑动。
+# 与 NovaToggle（bool 两端位）/ NovaBtnToggle（N 个并列按钮）三者互不替代。
+# 旗舰名「三象 · Trinity」—— 昼 / 星 / 夜三象归一，承载三主题切换。
+NovaSegmented 1.0 Controls/NovaSegmented.qml

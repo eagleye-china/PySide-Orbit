@@ -1,0 +1,7 @@
+# demo 运行时产物（可再生产物不入库）
+taskboard.db
+taskboard.db-wal
+taskboard.db-shm
+logs/
+
+# 出图是验收留痕，故意入库：taskboard_deepspace.png / taskboard_light.png

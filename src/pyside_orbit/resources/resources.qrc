@@ -1,0 +1,18 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/icons">
+        <file alias="app-agent">icons/app-agent.svg</file>
+        <file alias="app-aireport">icons/app-aireport.svg</file>
+        <file alias="app-chat">icons/app-chat.svg</file>
+        <file alias="app-copilot">icons/app-copilot.svg</file>
+        <file alias="app-de">icons/app-de.svg</file>
+        <file alias="app-desktop">icons/app-desktop.svg</file>
+        <file alias="app-flex">icons/app-flex.svg</file>
+        <file alias="app-incubator">icons/app-incubator.svg</file>
+        <file alias="app-kiosk">icons/app-kiosk.svg</file>
+        <file alias="app-mobile">icons/app-mobile.svg</file>
+        <file alias="app-orbit">icons/app-orbit.svg</file>
+        <file alias="app-smart">icons/app-smart.svg</file>
+        <file alias="app-wizard">icons/app-wizard.svg</file>
+    </qresource>
+</RCC>

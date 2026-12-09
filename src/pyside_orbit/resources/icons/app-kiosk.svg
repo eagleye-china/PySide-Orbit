@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- app-kiosk.svg · NovaKiosk（工业 Kiosk 一体机）· hue 312° · 由 scripts/gen_app_icons.py 生成，禁手改 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#0D1424"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="none"
+        stroke="#DD2CB9" stroke-width="4" opacity="0.9"/>
+  <circle cx="128" cy="124" r="92" fill="#DD2CB9" opacity="0.10"/>
+  <circle cx="128" cy="124" r="70" fill="#DD2CB9" opacity="0.10"/>
+
+  <rect x="52" y="64" width="152" height="112" rx="12" fill="none" stroke="#F467D8" stroke-width="9"/>
+  <rect x="64" y="76" width="128" height="16" rx="4" fill="#F467D8" opacity="0.85"/>
+  <path d="M64 104 h34 M64 122 h22 M64 140 h28" stroke="#FFFFFF" stroke-width="8"
+        stroke-linecap="round" opacity="0.7"/>
+  <rect x="140" y="104" width="52" height="60" rx="6" fill="none" stroke="#FFFFFF" stroke-width="7" opacity="0.75"/>
+  <path d="M154 134 l10 10 l18 -22" fill="none" stroke="#F467D8" stroke-width="8"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="52" y="186" width="152" height="8" rx="4" fill="#F467D8" opacity="0.55"/>
+  <rect x="92" y="226" width="72" height="7" rx="3" fill="#F467D8"/>
+</svg>
