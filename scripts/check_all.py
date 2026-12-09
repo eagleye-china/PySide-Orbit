@@ -89,7 +89,7 @@ def main() -> int:
     check(f"a11y {n}/{n}", not a11y_errors, "; ".join(a11y_errors[:3]))
 
     # 5) 冻结面
-    from gen_api_freeze import _about, build_manifest
+    from gen_api_freeze import _about, api_minor, build_manifest
     man = build_manifest()
     ap = ROOT / "api" / f"orbit-api-{man['apiVersion']}.json"
     check("冻结面产物存在", ap.is_file(), str(ap))
@@ -110,8 +110,12 @@ def main() -> int:
     empty = [t for t, v in man["types"].items() if not v["props"]]
     check("冻结面 props 非空", not empty, f"空 props 类型={empty}")
     pkg, api = _about()
-    # 零硬编码版本号：只校验「包版本 ↔ 冻结面 apiVersion」自洽（apiVersion = major.minor.0）
-    check("版本对齐", pkg == api, f"pkg={pkg} api={api}")
+    # T71：冻结面「按 minor 签、按 patch 发」（与 pyside-nova T69 同口径）。
+    # 判据由「包版本 == apiVersion」放宽为「major.minor 相等」：0.3.1 一类 patch
+    # 发布不重签清单，清单名 / apiVersion 仍为 0.3.0，packageVersion 记真实版本。
+    # 放宽的是判据而非校验本身 —— 上面「冻结面一致」仍把磁盘 json 与现场 build
+    # 逐字比对，产物里混入其它 minor 的 apiVersion 一样会红。
+    check("版本对齐（major.minor）", api_minor(pkg) == api_minor(api), f"pkg={pkg} api={api}")
 
     # 6) pyproject 依赖 nova
     pp = (ROOT / "pyproject.toml").read_text(encoding="utf-8")

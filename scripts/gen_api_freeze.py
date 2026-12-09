@@ -6,6 +6,8 @@
 - `_` 前缀私有成员不进冻结面
 - 指纹 = canonical JSON sha256 前 16 位
 - 产物 api/orbit-api-<apiVersion>.json（生成器产物禁手改）
+- T71 起冻结面「按 minor 签、按 patch 发」：apiVersion = MAJOR.MINOR.0，
+  gate 判 major.minor 相等；版本拆解的唯一派生点是本文件的 api_version_of()
 """
 from __future__ import annotations
 
@@ -72,11 +74,35 @@ def _strip_comments(text: str) -> str:
     return "\n".join(out)
 
 
+def api_version_of(version: str) -> str:
+    """包版本 → API 冻结面版本（``MAJOR.MINOR.0``）。
+
+    T71 起冻结面「按 minor 签、按 patch 发」：patch 发布（如 ``0.3.1``）不重签
+    清单，清单名与 ``apiVersion`` 仍为 ``0.3.0``，``packageVersion`` 记真实包版本。
+    门禁判据相应从「包版本 == apiVersion」放宽为「major.minor 相等」。
+
+    与 ``pyside-nova/scripts/gen_api_freeze.py::api_version_of`` 同实现 ——
+    跨库口径的唯一派生点，不要在别处另写一份版本拆解。
+    """
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)", version)
+    if m is None:
+        raise SystemExit(f"版本号无法解析：{version!r}")
+    return f"{m.group(1)}.{m.group(2)}.0"
+
+
+def api_minor(version: str) -> str:
+    """``X.Y.Z`` → ``X.Y``：冻结面按 minor 签、patch 发布不重签（T71）。
+
+    与 ``pyside-nova/scripts/check_t45_members.py::api_minor`` 同实现。
+    """
+    return ".".join(version.split(".")[:2])
+
+
 def _about() -> tuple[str, str]:
+    """返回 (packageVersion, apiVersion)；API 面用 MAJOR.MINOR.0。"""
     text = (ROOT / "src" / "pyside_orbit" / "__about__.py").read_text(encoding="utf-8")
     ver = re.search(r'__version__\s*=\s*"([^"]+)"', text).group(1)
-    m = re.match(r"(\d+)\.(\d+)\.(\d+)", ver)
-    return ver, f"{m.group(1)}.{m.group(2)}.0"
+    return ver, api_version_of(ver)
 
 
 def is_public(name: str) -> bool:

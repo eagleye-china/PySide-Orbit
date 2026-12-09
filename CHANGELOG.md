@@ -174,3 +174,21 @@
   `examples/store/cart/verify_offscreen.py` **6/6 PASS**（含「patch 后 computed 绑定必刷新」）；
   `ruff check` 新增代码全净（存量 10 项不动）。
 - **零** commit / push / tag / PyPI；`__about__` 仍 0.3.0，版本号与冻结面重签随发版一并处理。
+
+### 🔓 版本门禁放宽（T71 · 12-09 18:5x · 伙伴「先 push 到 pyside_orbit，gate 放宽到 major.minor」）
+- **判据**：`scripts/check_all.py` 的「版本对齐」由 `pkg == apiVersion` 放宽为 **major.minor 相等**
+  （`api_minor(pkg) == api_minor(api)`），与 pyside-nova T69 同口径 —— `0.3.x` / `0.4.x`
+  的 patch 发布不再被门禁挡在 `X.Y.0` 之外。项名改为「版本对齐（major.minor）」。
+- **唯一派生点**：`scripts/gen_api_freeze.py` 新增 `api_version_of(version)`（`X.Y.Z` → `X.Y.0`）
+  与 `api_minor(version)`（`X.Y.Z` → `X.Y`），`_about()` 改走 `api_version_of()`；
+  与 `pyside-nova/scripts/gen_api_freeze.py::api_version_of` 同实现，不在别处另写版本拆解。
+- **不放宽成空校验**：上方「冻结面一致」仍把磁盘 `api/orbit-api-<apiVersion>.json` 与
+  现场 `build_manifest()` 逐字比对；新增 `tests/test_api_freeze_version_gate.py` **5 条**
+  （patch 不重签 / 跨 minor 必红 / 产物 `apiVersion` 派生自 `packageVersion` /
+  反向锁「`pkg == api` 不得回潮」「判据不得删成空校验」）。
+- **发版指引**：升 `__about__` 到 `0.3.1` 一类 patch 后须重跑 `gen_api_freeze.py` ——
+  只更新产物里的 `packageVersion` 元数据，**apiVersion / 清单名 / 指纹 / 类型面不变**，
+  否则「冻结面一致」会因 `packageVersion` 漂移而红；additive 升 `0.4.0` 才按 minor 重签。
+- **复核**：`gen_api_freeze.py --check` **PASS**（指纹 `644cf64d96dfb13b` / 15 类型零漂移）·
+  `check_all` **58/58 ALL GREEN** · pytest **229 → 234 passed** · `ruff` 新增全净。
+- **状态**：`__about__` 仍 `0.3.0`；**零**升版 / tag / PyPI。本改动随本次提交入库。
