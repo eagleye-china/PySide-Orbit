@@ -8,7 +8,8 @@
   或继承自 Nova 组件）+ 至少一条 Keys.on* + NovaFocusRing。
 
 T58（2026-12-09）：NovaDataGrid 自 nova Nova.Controls 迁入，是首个 interactive 类型。
-nova 侧同名薄转发壳（`@orbit-forward`）不挂 Accessible —— 语义以本库真身为唯一事实源。
+nova 侧的薄转发壳与 `pyside_nova.datagrid` shim 已于 nova 1.19.0（T69）整体退场，
+本库是这 14 个类型的唯一实现与语义事实源。
 0.3.0（2026-12-09）：NovaSegmented「三象」分段选择器入列，第 2 个 interactive 类型。
 """
 from __future__ import annotations

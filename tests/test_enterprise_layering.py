@@ -16,6 +16,7 @@
 ``workers``                   ``db``
 ``bridge``                    ``db`` / ``models`` / ``repositories`` / ``workers``
 ``runtime``                   （无）—— 只依赖标准库 + PySide6
+``store``                     （无）—— 视图态；持久化/异步由宿主注入
 ============================  ==================================================
 
 另外三条硬约束：
@@ -41,6 +42,9 @@ LAYERS: dict[str, set[str]] = {
     "workers": {"db"},
     "bridge": {"db", "models", "repositories", "workers"},
     "runtime": set(),
+    # store 是零内部依赖的叶子包（视图态）；持久化 / 异步一律由宿主注入，
+    # 一旦 store import 了 db 或 workers，「组件库」就退化成「框架」，见 docs/STORE.md §1。
+    "store": set(),
 }
 
 

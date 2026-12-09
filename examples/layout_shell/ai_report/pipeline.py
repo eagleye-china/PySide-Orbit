@@ -25,7 +25,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from pyside_nova.datagrid import (
+from pyside_orbit.datagrid import (
     NovaDataGridExpandProxy,
     NovaDataGridFilterProxy,
     NovaDataGridModel,

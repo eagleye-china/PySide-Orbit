@@ -17,7 +17,7 @@
 ## 📦 Installation
 
 ```bash
-pip install pyside-orbit
+pip install pyside-orbit          # runtime: Python ≥ 3.10 · PySide6 ≥ 6.12.0
 ```
 
 ## 🚀 Quick Start
@@ -89,6 +89,47 @@ facade.bootstrap()
 Full design notes, corrections over the common blueprint, and measured numbers:
 [`docs/ENTERPRISE_STACK.md`](docs/ENTERPRISE_STACK.md).
 Runnable end-to-end demo: `python examples/enterprise/taskboard/run.py`.
+
+## 🗂 View-state store (0.4.0+)
+
+`pyside_orbit.store` turns Qt's reactivity into a **bounded, guarded, diagnosable** write entry
+point, aligned with Pinia (Option Store): **9 contracts equivalent, 2 explicitly not**
+(Setup Store and `$`-prefixed names).
+
+```python
+from pyside_orbit.store import NovaStore, action, computed, store
+
+@store("cart")
+class CartStore(NovaStore):
+    def __init__(self) -> None:
+        super().__init__()                       # required
+        self.items: list = []
+        self.tax_rate: float = 0.06
+
+    @computed("items", "tax_rate")               # depend on leaves; computed deps are flattened
+    def total(self) -> float:
+        return sum(self.items) * (1 + self.tax_rate)
+
+    @action                                      # the only controlled write entry
+    def add(self, price: float) -> None:
+        self.patch(items=[*self.items, price])
+```
+
+```qml
+Text { text: "Total $" + cart.total.toFixed(2) }   // updates automatically
+```
+
+Scope is **view state / session state**. Row data belongs to `NovaRecordModel`, never to a store
+(two sources of truth is the #1 failure mode of this architecture). Six measured pitfalls —
+computed's `xxxChanged` never fires, chained computed silently goes stale, `blockSignals` freezes
+QML bindings, cross-thread writes succeed silently, dynamically added fields vanish, double
+decoration drops fields — are all pinned by
+[`tests/test_qtqmlfeatures_contract.py`](tests/test_qtqmlfeatures_contract.py). Run it first on
+every Qt upgrade.
+
+Requires **PySide6 ≥ 6.12.0** (`QtQmlFeatures`).
+Contracts: [`docs/STORE.md`](docs/STORE.md) · Migration: [`docs/STORE_MIGRATION.md`](docs/STORE_MIGRATION.md) ·
+Demo: `python examples/store/cart/run.py`
 
 ## 📜 License
 

@@ -120,13 +120,18 @@ def test_qmldir_exports_all() -> None:
 
 
 def test_freeze_has_props() -> None:
-    """T58 修正 gen_api_freeze.PROP_RE 后，提升壳的属性必须真的进清单（不再 0 属性）。"""
+    """T58 修正 gen_api_freeze.PROP_RE 后，提升壳的属性必须真的进清单（不再 0 属性）。
+
+    T67 重冻后 DataGrid 由 80/17/23 降为 **61/17/15**：少掉的 19 项 props 与 8 个
+    ``onXxxChanged()`` 全是 ``delegate`` 作用域里的声明（含 ``ro colDef:var`` 重复
+    4 次），被行级正则当成了组件公开面。删除是修正，不是回退。
+    """
     apis = sorted(API_DIR.glob("orbit-api-*.json"),
                   key=lambda p: tuple(int(x) for x in p.stem.split("-")[-1].split(".")))
     man = json.loads(apis[-1].read_text(encoding="utf-8"))
     assert man["counts"]["total"] == 15
     grid = man["types"]["Nova.Orbit.NovaDataGrid"]
-    assert (len(grid["props"]), len(grid["signals"]), len(grid["methods"])) == (80, 17, 23)
+    assert (len(grid["props"]), len(grid["signals"]), len(grid["methods"])) == (61, 17, 15)
     assert grid["a11y"] == "interactive"
     for name, entry in man["types"].items():
         if name.endswith("NovaDataGrid"):
@@ -134,11 +139,15 @@ def test_freeze_has_props() -> None:
         assert entry["props"], f"{name} 属性仍为空 —— 解析口径未生效"
 
 
-def test_nova_shim_points_here() -> None:
-    shim = (ROOT.parent / "pyside-nova" / "src" / "pyside_nova" / "datagrid" / "__init__.py")
-    text = shim.read_text(encoding="utf-8")
-    assert "pyside_orbit.datagrid" in text
-    assert not (shim.parent / "model.py").exists()
+def test_nova_shim_retired_in_1190() -> None:
+    """T69 / nova 1.19.0：转发 shim `pyside_nova.datagrid` 已随转发壳整体退场。
+
+    本库是 NovaDataGrid 数据层的唯一物理实现；nova 侧同名包不再存在，旧代码须
+    直接 ``from pyside_orbit.datagrid import ...``。
+    """
+    shim_dir = ROOT.parent / "pyside-nova" / "src" / "pyside_nova" / "datagrid"
+    assert not shim_dir.exists(), "nova 1.19.0 起 datagrid 转发包应已删除"
+    assert (ROOT / "src" / "pyside_orbit" / "datagrid" / "model.py").is_file()
 
 
 def test_demo_wiring() -> None:

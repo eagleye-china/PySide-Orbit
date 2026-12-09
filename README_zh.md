@@ -17,7 +17,7 @@
 ## 📦 安装
 
 ```bash
-pip install pyside-orbit
+pip install pyside-orbit          # 运行环境：Python ≥ 3.10 · PySide6 ≥ 6.12.0
 ```
 
 ## 🖼 演示与画廊
@@ -77,6 +77,44 @@ facade.bootstrap()
 完整方案（含对常见蓝图的三处修正与实测数字）：
 [`docs/ENTERPRISE_STACK.md`](docs/ENTERPRISE_STACK.md)。
 可运行端到端示例：`python examples/enterprise/taskboard/run.py`。
+
+## 🗂 视图态 store（0.4.0+）
+
+`pyside_orbit.store` 把 Qt 的响应式收进一个**有边界、有守卫、有诊断**的写入口，契约对齐
+Pinia（Option Store）：**9 项语义等价、2 项明确不等价**（Setup Store 与 `$` 命名）。
+
+```python
+from pyside_orbit.store import NovaStore, action, computed, store
+
+@store("cart")
+class CartStore(NovaStore):
+    def __init__(self) -> None:
+        super().__init__()                       # 必须
+        self.items: list = []
+        self.tax_rate: float = 0.06
+
+    @computed("items", "tax_rate")               # 依赖写叶子；写 computed 也会被摊平
+    def total(self) -> float:
+        return sum(self.items) * (1 + self.tax_rate)
+
+    @action                                      # 唯一受控写入口
+    def add(self, price: float) -> None:
+        self.patch(items=[*self.items, price])
+```
+
+```qml
+Text { text: "合计 ¥" + cart.total.toFixed(2) }   // 自动刷新
+```
+
+定位是**视图态 / 会话态**：行数据归 `NovaRecordModel`，不进 store（两套真相是这类架构的
+头号翻车点）。六条实测坑 —— computed 的 `xxxChanged` 不触发、链式 computed 静默过期、
+`blockSignals` 让 QML 绑定定格、跨线程写静默成功、动态加字段静默失效、双装饰丢字段 ——
+全部由 [`tests/test_qtqmlfeatures_contract.py`](tests/test_qtqmlfeatures_contract.py) 锁死，
+Qt 升级先跑它。
+
+要求 **PySide6 ≥ 6.12.0**（`QtQmlFeatures` 自 6.12 起提供）。
+契约与反模式：[`docs/STORE.md`](docs/STORE.md) · 迁移对照：[`docs/STORE_MIGRATION.md`](docs/STORE_MIGRATION.md) ·
+示例：`python examples/store/cart/run.py`
 
 ## 📜 开源协议
 

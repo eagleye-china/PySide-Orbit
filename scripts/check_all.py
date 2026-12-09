@@ -89,13 +89,26 @@ def main() -> int:
     check(f"a11y {n}/{n}", not a11y_errors, "; ".join(a11y_errors[:3]))
 
     # 5) 冻结面
-    from gen_api_freeze import build_manifest, _about
+    from gen_api_freeze import _about, build_manifest
     man = build_manifest()
     ap = ROOT / "api" / f"orbit-api-{man['apiVersion']}.json"
     check("冻结面产物存在", ap.is_file(), str(ap))
     if ap.is_file():
         check("冻结面一致", json.loads(ap.read_text(encoding="utf-8")) == man, "指纹漂移")
     check(f"冻结 {n} 类型", man["counts"]["total"] == n, str(man["counts"]))
+
+    # 5b) 冻结面成员必须是**组件根层**成员（T67）。
+    # 起因：`members()` 原本是纯行级正则，`delegate: Item { readonly property bool on }`
+    # 这类委托作用域声明被当成组件公开面 —— NovaSegmented 多出 `ro on:bool`，
+    # NovaDataGrid 多出 19 项委托属性（同一名字重复 4 次）与 8 个回调名。
+    # 这里守两条可从产物直接观察的不变式：成员不重复、props 不空
+    # （后者是 T58「正则失配 → 全库 props 记 0」的直接后果）。
+    dups = {t: k for t, v in man["types"].items()
+            for k in ("props", "signals", "methods")
+            if len(v[k]) != len(set(v[k]))}
+    check("冻结面成员无重复", not dups, f"重复={dups}")
+    empty = [t for t, v in man["types"].items() if not v["props"]]
+    check("冻结面 props 非空", not empty, f"空 props 类型={empty}")
     pkg, api = _about()
     # 零硬编码版本号：只校验「包版本 ↔ 冻结面 apiVersion」自洽（apiVersion = major.minor.0）
     check("版本对齐", pkg == api, f"pkg={pkg} api={api}")
@@ -157,16 +170,26 @@ def main() -> int:
               and "init_nova" not in gal_py.read_text(encoding="utf-8"), "仍接 init_nova")
 
     # 9) 0.3.0 企业级旗舰栈：六个业务包齐备 / 公开面齐 / 驱动隔离 / 文档与 demo 在位。
-    #    这是"组件库为什么不平铺"的制度化：包按职责切，依赖方向由
-    #    tests/test_enterprise_layering.py 用 AST 守，这里只做结构存在性判定。
+    #    0.4.0 增 `store`（视图态叶子包）。这是"组件库为什么不平铺"的制度化：
+    #    包按职责切，依赖方向由 tests/test_enterprise_layering.py 用 AST 守，
+    #    这里只做结构存在性判定。
     mod = ROOT / "src" / "pyside_orbit"
-    layers = ("db", "repositories", "models", "workers", "bridge", "runtime")
+    layers = ("db", "repositories", "models", "workers", "bridge", "runtime", "store")
     missing = [layer for layer in layers if not (mod / layer / "__init__.py").is_file()]
     check(f"旗舰栈 {len(layers)} 包齐备", not missing, f"缺={missing}")
 
     no_all = [layer for layer in layers
               if "__all__" not in (mod / layer / "__init__.py").read_text(encoding="utf-8")]
     check("旗舰栈公开面 __all__", not no_all, f"缺={no_all}")
+
+    # 9b) store：合同测试（设计地基）+ 法源文档 + 可运行示例，三者缺一不可。
+    check("store 合同测试", (ROOT / "tests" / "test_qtqmlfeatures_contract.py").is_file(),
+          "缺 tests/test_qtqmlfeatures_contract.py")
+    check("store 法源文档", (ROOT / "docs" / "STORE.md").is_file(), "缺 docs/STORE.md")
+    cart = ROOT / "examples" / "store" / "cart"
+    check("store demo 齐备",
+          all((cart / name).is_file() for name in ("run.py", "main.qml", "store.py", "verify_offscreen.py")),
+          "缺 examples/store/cart/ 四件")
 
     leak = [p.relative_to(mod).as_posix() for p in mod.rglob("*.py")
             if "import sqlite3" in p.read_text(encoding="utf-8")

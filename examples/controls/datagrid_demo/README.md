@@ -42,7 +42,7 @@ Nova/Orbit/NovaDataGrid.qml           TableView 真虚拟化，只创建可视�
 ## 2. 运行
 
 ```bash
-# 从 pyside-orbit 仓库根运行（需要 PySide6>=6.8，且 pyside-nova / pyside-orbit 已 editable 安装）
+# 从 pyside-orbit 仓库根运行（需要 PySide6>=6.12.0，且 pyside-nova / pyside-orbit 已 editable 安装）
 python examples/controls/datagrid_demo/run.py                 # 4000 槽 + 实时采集
 python examples/controls/datagrid_demo/run.py --rows 10000   # 万行档，验证虚拟化不随行数劣化
 python examples/controls/datagrid_demo/run.py --no-stream    # 静态快照（截图/验收）

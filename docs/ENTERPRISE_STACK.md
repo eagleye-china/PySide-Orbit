@@ -1,10 +1,10 @@
 # pyside-orbit 企业级旗舰栈 · 落地方案
 
 > 本文是 `pyside_orbit` 六个业务包（`db` / `repositories` / `models` / `workers` /
-> `bridge` / `runtime`）的**法源**。代码是它的实现，`tests/test_enterprise_layering.py`
+> `bridge` / `runtime`）加 `store`（视图态叶子包，0.4.0 起）的**法源**。代码是它的实现，`tests/test_enterprise_layering.py`
 > 是它的守卫 —— 任何越过依赖方向的改动都会在那里亮红。
 >
-> 版本：0.3.0 · 2026-12-09
+> 版本：0.3.0（六层）· 0.4.0 增 `store` · 2026-12-09
 
 ---
 
@@ -24,11 +24,13 @@
 
 ---
 
-## 1. 六层分工
+## 1. 七包分工（六层业务栈 + `store`）
 
 ```
         ┌──────────────────────────────────────────────┐
         │  QML 视图层   模型 role / 交互 / 主题          │  零 SQL、零 Python 对象拼装
+        ├──────────────────────────────────────────────┤
+        │  store/       NovaStore（视图态 / 会话态）      │  零内部依赖；持久化与异步由宿主注入
         ├──────────────────────────────────────────────┤
         │  bridge/      NovaEntityFacade                │  只编排：校验 → 派发 → 回灌
         ├──────────────────────────────────────────────┤
@@ -71,9 +73,24 @@ src/pyside_orbit/
 ├── bridge/              # 桥接层
 │   ├── facade.py        #   NovaEntityFacade
 │   └── validators.py    #   入口校验（Pydantic 或字段声明）
+├── store/               # 视图态层（0.4.0，零内部依赖）
+│   ├── base.py          #   NovaStore：patch / reset / subscribe / dispose / diagnostics
+│   ├── decorators.py    #   @store / @computed 摊平 / @action
+│   ├── registry.py      #   StoreRegistry + 插件协议
+│   ├── audit.py         #   审计插件（一条 action 一条台账，敏感字段脱敏）
+│   ├── budget.py        #   通知预算插件（按 action 粒度）
+│   ├── persist.py       #   持久化钩子（后端注入，不 import db）
+│   ├── harness.py       #   StoreHarness（无 GUI 测试台）
+│   └── scan.py          #   CI 静态守卫（Pinia 名 / computed 订阅 / 业务直导）
 └── runtime/             # 运行期安全
     └── crashguard.py    #   三钩子兜底 + 诊断快照
 ```
+
+`store` 为什么是叶子：它装的是**视图态与会话态**（筛选、排序、选中、当前用户、主题），
+不装行数据。行归 `models`，落盘归 `db` —— 一旦 store 反向 import 其中任何一个，
+「组件库」就退化成「框架」，宿主也没法只取视图态那一层。这条由
+`tests/test_enterprise_layering.py` 的 `store: []` 用 AST 守着。
+完整契约见 [STORE.md](STORE.md)。
 
 ---
 
@@ -331,7 +348,7 @@ print(diagnostics())        # 用户报障时的一键环境快照
 | Array DML | 同列集合并 → 一次 `executemany` | `repositories/base.py` |
 | BeginBatch / EndBatch | `beginInsertRows(start, start+n-1)` 批量插入 | `models/record_model.py` |
 | Offline 公文包 | `NovaPendingStore`（Delta 落 `orbit_pending_changes`） | `db/pending.py` |
-| 松散多层架构 | 六层单向依赖 + AST 守卫 | `tests/test_enterprise_layering.py` |
+| 松散多层架构 | 七包单向依赖 + AST 守卫 | `tests/test_enterprise_layering.py` |
 
 刻意**不做**的：CRDT 多端合并。它的复杂度只有在"多设备离线并发编辑同一行"时才
 换得回成本，而本栈的默认路径是"本地 SQLite 主库 + Delta 暂存 + 手动/自动提交"。

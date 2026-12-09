@@ -13,7 +13,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [{ name = "eagleye-china", email = "zdt168@sina.cn" }]
-dependencies = ["PySide6>=6.8", "pyside-nova>=1.18.0", "openai>=1.0", "markdown>=3.5"]
+dependencies = ["PySide6>=6.12.0", "pyside-nova>=1.18.0", "openai>=1.0", "markdown>=3.5"]
 
 # 可选能力：默认安装仍是"纯 QML 组件库 + 零依赖数据层（标准库 sqlite3）"。
 # 只有真的要连 PostgreSQL / MySQL 才需要 [db]；只有想用 Pydantic 模型做入口校验

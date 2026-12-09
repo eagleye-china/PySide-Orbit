@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import random
 
-from pyside_nova.datagrid import SEVERITY_FIELD, NovaDataGridColumn
+from pyside_orbit.datagrid import SEVERITY_FIELD, NovaDataGridColumn
 
 SERIES = ("一系列", "二系列", "三系列", "四系列")
 WORKSHOPS = ("一车间", "二车间", "三车间", "四车间", "五车间", "六车间")

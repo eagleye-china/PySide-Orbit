@@ -3,7 +3,7 @@
 # NovaDataGrid 配套 Python 数据层：列定义 / role 常量 / QAbstractTableModel 实现。
 #
 # 设计约束（与 pyside-orbit 一致）：
-#   * 零第三方依赖，只用 PySide6 + 标准库（唯一依赖 PySide6>=6.8）；
+#   * 零第三方依赖，只用 PySide6 + 标准库（唯一依赖 PySide6>=6.12.0）；
 #   * 主题令牌不放 Python 侧 —— QML 统一走 Nova.Services.NovaTheme 单例；
 #   * 命名统一 `NovaDataGrid*` 前缀，避免与已发布的 QML 类型 `NovaTable` 混淆。
 """NovaDataGrid 的数据模型：列定义、role 常量与工业级表格模型。"""

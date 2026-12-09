@@ -34,6 +34,44 @@ SIGNAL_RE = re.compile(r"^\s*signal\s+(\w+)\s*\(([^)]*)\)")
 FUNC_RE = re.compile(r"^\s*function\s+(\w+)\s*\(([^)]*)\)")
 
 
+def _strip_comments(text: str) -> str:
+    """逐行剥注释，**保留行数与缩进**。
+
+    不用 ``re.sub(r"/\\*.*?\\*/", "", text, re.S)``：那会把跨行块注释两侧的内容
+    拼成一行，拼出来的行首缩进是假的 —— 一旦拼出 0 缩进行，最小缩进被拉到 0，
+    整个文件的成员都会被「缩进定层」滤掉（静默产出 props=[]）。
+    字符串里的 ``//``（如 ``"https://…"``）会误剥该行剩余文本，但声明在它之前
+    已捕获，且缩进不受影响。
+    """
+    out: list[str] = []
+    in_block = False
+    for line in text.splitlines():
+        buf: list[str] = []
+        i = 0
+        while i < len(line):
+            if in_block:
+                end = line.find("*/", i)
+                if end < 0:
+                    break
+                in_block = False
+                i = end + 2
+                continue
+            block = line.find("/*", i)
+            slash = line.find("//", i)
+            if slash >= 0 and (block < 0 or slash < block):
+                buf.append(line[i:slash])
+                break
+            if block >= 0:
+                buf.append(line[i:block])
+                in_block = True
+                i = block + 2
+                continue
+            buf.append(line[i:])
+            break
+        out.append("".join(buf))
+    return "\n".join(out)
+
+
 def _about() -> tuple[str, str]:
     text = (ROOT / "src" / "pyside_orbit" / "__about__.py").read_text(encoding="utf-8")
     ver = re.search(r'__version__\s*=\s*"([^"]+)"', text).group(1)
@@ -55,25 +93,44 @@ def read_qmldir(path: Path) -> list[dict]:
     return out
 
 
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip(" "))
+
+
 def members(text: str) -> dict:
-    props, signals, methods = [], [], []
+    """取组件**根层**公开成员。
+
+    缩进定层（T67 修正）：QML 里 ``delegate: Item { readonly property bool on: ... }``
+    这类委托/内部作用域声明，从行级看与组件根属性同形。T58 放宽 PROP_RE 后，
+    委托内成员一并进了冻结面 —— NovaSegmented 多出 ``ro on:bool``，NovaDataGrid
+    多出 19 项委托属性（含重复）与 8 个 ``onXxxChanged()`` 回调名。规则与
+    ``nova-idd/astscan.surface_qml`` 同口径：**只有缩进等于本文件成员最小缩进
+    的行，才算组件级成员**；委托永远比根深一层。注释先剥掉，免得被注释掉的
+    旧声明参与定层。
+    """
+    text = _strip_comments(text)
+    hits: list[tuple[int, str, str]] = []
     for ln in text.splitlines():
         m = PROP_RE.match(ln)
-        if m and not ln.strip().startswith("//"):
-            readonly = m.group(1) is not None
-            name = m.group(3)
-            typ = m.group(2)
-            if is_public(name):
-                props.append(f"{'ro ' if readonly else ''}{name}:{typ}")
+        if m and is_public(m.group(3)):
+            ro = "ro " if m.group(1) else ""
+            hits.append((_indent(ln), "props", f"{ro}{m.group(3)}:{m.group(2)}"))
             continue
         m = SIGNAL_RE.match(ln)
         if m and is_public(m.group(1)):
-            signals.append(f"{m.group(1)}({m.group(2).strip()})")
+            hits.append((_indent(ln), "signals", f"{m.group(1)}({m.group(2).strip()})"))
             continue
         m = FUNC_RE.match(ln)
         if m and is_public(m.group(1)):
-            methods.append(f"{m.group(1)}({m.group(2).strip()})")
-    return {"props": sorted(props), "signals": sorted(signals), "methods": sorted(methods)}
+            hits.append((_indent(ln), "methods", f"{m.group(1)}({m.group(2).strip()})"))
+    if not hits:
+        return {"props": [], "signals": [], "methods": []}
+    top = min(indent for indent, _, _ in hits)
+    out: dict[str, list[str]] = {"props": [], "signals": [], "methods": []}
+    for indent, kind, token in hits:
+        if indent == top:
+            out[kind].append(token)
+    return {kind: sorted(set(tokens)) for kind, tokens in out.items()}
 
 
 def collect() -> tuple[dict, list[str]]:

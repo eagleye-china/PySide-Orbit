@@ -57,9 +57,9 @@ ORBIT_COMPONENTS = (
 # （`pyside_orbit.datagrid`）。组合壳讲「布局骨架」，控件讲「数据面能力」，台账分开列。
 ORBIT_CONTROLS = ("NovaDataGrid", "NovaSegmented")
 
-# 0.3.0 企业级旗舰栈：六个业务包，依赖方向单向（见 docs/ENTERPRISE_STACK.md §12）。
+# 0.3.0 企业级旗舰栈：六层业务包 + 0.4.0 新增的 store 视图态叶子包，依赖方向单向。
 # 这里只列名字不 import —— 保持 `import pyside_orbit` 的零成本。
-ENTERPRISE_LAYERS = ("db", "repositories", "models", "workers", "bridge", "runtime")
+ENTERPRISE_LAYERS = ("db", "repositories", "models", "workers", "bridge", "runtime", "store")
 
 
 def init_orbit(engine) -> None:

@@ -82,7 +82,95 @@
 - **发布前实测**：`python -m build` 出 `pyside_orbit-0.3.0-py3-none-any.whl` / `.tar.gz`；wheel 装到隔离目录后离屏冒烟 —— 从该目录载入、`init_orbit()` 成功、`import Nova.Orbit` 下 `NovaSegmented` 实例化 3 段且值随 `modelValue` 变化，`rootObjects=1`；METADATA 的 `Version: 0.3.0`、`Requires-Dist: pyside-nova>=1.18.0` 与三个 extra 均正确。
 - **全量复核**：check_all **53/53 ALL GREEN**、pytest **159 passed**、verify_demos **12/12**、verify_gallery **13/13**、taskboard 离屏 **6/6**。
 
+### 🔧 冻结面重签（T67 · 2026-12-09 15:1x · 工作树，未发布）
+
+> 伙伴明示「先重冻 orbit 冻结面，把 `ro on:bool` 修掉」。这是 T66 落地 nova-idd 时
+> 顺带查出的缺陷的收尾：冻结面本身脏，下游派生（L2 契约快照、跨库比对）就永远对不上。
+
+- **缺陷**：`scripts/gen_api_freeze.members()` 是纯行级正则，**不问缩进层级**。QML 里
+  `delegate: Item { readonly property bool on: ... }` 这类委托/内部作用域声明，从行级看
+  与组件根属性一模一样，于是被当成对外公开面。全库实际污染 **28 项**：
+  - `NovaSegmented`：`ro on:bool`（`NovaSegmented.qml:215` 的 `delegate` 内 `on`）；
+  - `NovaDataGrid`：19 项委托属性（`ro colDef:var` 重复 4 次、`ro columnIndex:int` 重复 4 次、
+    `slotData:var` ×2 等）与 8 个 `onXxxChanged()` 回调名（`onSelectionChanged` 等）。
+- **修法**：与 `nova-idd/astscan.surface_qml` 同口径「**缩进定层**」—— 先剥注释（免得被注释掉的
+  旧声明参与定层），再取本文件成员的最小缩进，只有缩进等于它的行才算组件级成员；产物按 `set`
+  去重（旧实现会产出重复条目）。两套扫描器对 15 个类型的 token 集合已**逐项交叉验证相等**。
+- **重签结果**：类型数仍 **15**，指纹 `c54327f50226c5a1` → **`644cf64d96dfb13b`**；
+  `NovaDataGrid` 成员 80/17/23 → **61/17/15**，`NovaSegmented` props 15 → **14**。
+- **门禁**：`check_all` **53 → 55 项**（新增「冻结面成员无重复」「冻结面 props 非空」两条产物级不变式，
+  分别对应污染与 T58 正则失配两类缺陷）；新增 `tests/test_api_freeze_members.py` **7 项**回归
+  （委托排除 / 顺序无关 / 注释不参与定层 / 块注释伪码 / 去重 / 真文件 / 产物与源一致），pytest **159 → 166**。
+- **账实说明**：上方 T65 记的指纹 `c54327f50226c5a1` 是 **0.3.0 发布时的真值**（PyPI 上 0.3.0
+  的 sdist 内仍是它），**不回改**；当前工作树已按修正后的生成器重签但**未发布**。
+  下次发布前须先定版本口径：现 gate 判 `pkg == apiVersion`（等价于只允许 `X.Y.0` 发布），
+  若要为这次修正发 patch，需先把判据放宽为「major.minor 相等」。
+- **同病记录（不在本库范围）**：`pyside-nova` 的 `gen_apidocs.parse_qml` 同为行级不分层，
+  其 `api/nova-api-*.json` 里也存在 `ro on:bool`。修它等于重签 nova 冻结面（175 类型），
+  属 nova 发布口径，挂账待明示。
+
 ### 📋 Notes
 - **T63 验收**：check_all **47/47**、pytest **40 passed**（新增 `tests/test_segmented_control.py` 6 项）、verify_gallery **13/13**、verify_demos **12/12**、`audit_showcase --all` 装配态三态出图 PASS。
 - 版本口径：`pyproject` 的 `version` / `dependencies` 字面仍按伙伴 11:1x「先别动 pyproject」挂账，本库继续以 `pip install -e . --no-deps` 接入本机验证；`__about__` 已升 0.3.0，重装 editable 后 importlib 元数据与 `__about__` 方一致。
 - 本轮为本地实现；commit / tag / PyPI 上传须 CSA 明示。
+
+## [Unreleased] — 12-09 16:4x · T69 下游校准：nova 1.19.0 退场后三处断链修净
+
+> pyside-nova 1.19.0（T69）删除了 13 个 `@orbit-forward` 转发壳、`NovaDataGrid` 的 nova 侧转发壳，
+> 以及 `pyside_nova.datagrid` 转发 shim。本库是这批类型的**唯一物理实现方**，须同步自己的引用。
+
+### 🐛 Fixed
+- **三个 demo 的导入悬空**：`examples/controls/datagrid_demo/data.py`、`examples/layout_shell/ai_report/data.py`、
+  `examples/layout_shell/ai_report/pipeline.py` 仍 `from pyside_nova.datagrid import …` —— 该包已随 T69 删除，
+  改为 `from pyside_orbit.datagrid import …`（只换模块前缀，导入名单与语义不变）。
+- **测试判据过期**：`tests/test_datagrid_data_layer.py::test_nova_shim_points_here` 原断言「nova 侧 shim 存在且
+  指向本库」；改判 `test_nova_shim_retired_in_1190` —— shim 目录**不存在**、本库 `datagrid/model.py` 存在。
+
+### 📝 Docs
+- `src/pyside_orbit/datagrid/__init__.py` 文档串：注明 shim 于 nova 1.19.0 / T69 退场，直接用 `pyside_orbit.datagrid`。
+- `docs/MIGRATION_FROM_NOVA.md`：提升控件表的「迁出后」列由「17 行转发壳 / 转发 shim」改为「已删（1.19.0 / T69）」；
+  「同一文件会有歧义」的旧提示改为「不再歧义，但仍建议限定名」；Python 示例删掉 shim 备选、`init_orbit` 注释同步。
+
+### ✅ 复核
+- `check_all` **55/55 ALL GREEN**（demo 三条契约仍 PASS）、pytest **166 passed**、两个 demo 模块单独导入冒烟 PASS。
+- **零** commit / push / tag / PyPI。**未发版**：本次是工作树校准；0.3.x 发版口径（本库 gate 仍判
+  `pkg == apiVersion`，等价于只许 `X.Y.0`）仍待伙伴定 —— 若要发 patch，须先把判据放宽为 major.minor 相等
+  （nova 侧本轮已按 T69 放宽，本库留作挂账）。
+
+## [0.4.0] - 2026-12-09（工作树，未发版）
+### ✨ Features
+- **新增 `pyside_orbit.store`（Pinia 契约落地，P0–P4 一次实施）**：`NovaStore` / `@store` /
+  `@computed`（依赖递归摊平）/ `@action` / `patch` / `patch_with` / `reset` / `replace_state` /
+  `subscribe` / `on_action` / `dispose` / `diagnostics`，共 12 个源文件、8 个导出面。
+  - **P0 合同测试**：`tests/test_qtqmlfeatures_contract.py` **8 条**，把 `QtQmlFeatures` 的六类行为
+    （属性注册 / computed 只读 / computed 的 changed 不触发 / 链式 computed 不失效 / 双层装饰丢字段 /
+    `blockSignals` 冻结 QML 绑定）钉在 6.12.0 版本上。Qt 升级此文件先红，再谈业务回归。
+  - **P1 核心**：写入守卫（线程 / 非 action / 未知字段 / dispose 后写）、类级字段缓存（1.7x 而非 4.0x）、
+    诊断 8 项 + 环形缓冲 50、`StoreHarness` 无 GUI 测试台。`tests/test_store_core.py` **30 条**全绿。
+  - **P2 治理**：`AuditPlugin`（一条 action 一条台账，`__audit_fields__` 白名单 + 敏感字段强制 `***`）、
+    `BudgetPlugin`（action 粒度通知预算，200 / 2000 双阈值）、`scan.py` 静态守卫三条
+    （Pinia 原名 / 订阅 computed / 业务直导 `QtQmlFeatures`）。`tests/test_store_governance.py` **13 条**。
+  - **P3 持久化**：`PersistPlugin` + `JsonFileBackend` / `MemoryBackend`（原子写 + `os.replace`），
+    schema 迁移链、损坏不覆盖、未来版本拒绝、`after_hydrate` 回调、`reset(to_persisted)`。
+    `tests/test_store_persist.py` **12 条**。
+  - **P4 文档与示例**：`docs/STORE.md`（法源）、`docs/STORE_MIGRATION.md`（Pinia 对照 + 为何不做自动改写）、
+    `examples/store/cart/`（store + QML + 离屏自检 **6/6 PASS**）。
+- **【实测修正】`patch` 收尾改为两段式补发**：只补发叶子 `xxxChanged` **不够** ——
+  `blockSignals` 期间写叶子后，绑定到 computed 的 QML 仍定格（实测：`items` 变了、`total` 不动）；
+  必须再补发每个 computed 的 `xxxChanged` 才恢复。V2.0 方案 §3.2 只写了第一段，本轮按实测补齐，
+  并由合同测试与 `test_qml_computed_binding_updates_after_patch` 双重锁死。
+- **PySide6 地板 6.8 → 6.12.0**（`pyproject.toml`）：`QtQmlFeatures` 是 6.12 新增模块，
+  不自研 400–600 行降级实现（双语义长期一致性成本高于收益）。`datagrid/model.py` 与
+  `examples/controls/datagrid_demo/README.md` 的表述同步。
+
+### 🔧 Changed
+- `ENTERPRISE_LAYERS` 六包 → **七包**（加 `store`）；`tests/test_enterprise_layering.py` 增 `store: []`，
+  用 AST 守住「store 不得 import db/workers」——分层从文档口号变成可执行断言。
+- `scripts/check_all.py` **55 → 58 项**：旗舰栈包数改 7，新增「store 合同测试 / store 法源文档 / store demo 齐备」。
+- `docs/ENTERPRISE_STACK.md`：头部法源范围、§1 分层图与物理布局树补 `store/`，说明其为叶子包的理由。
+
+### ✅ 复核
+- `check_all` **58/58 ALL GREEN**；pytest **229 passed**（原 166 + 新增 63）；
+  `examples/store/cart/verify_offscreen.py` **6/6 PASS**（含「patch 后 computed 绑定必刷新」）；
+  `ruff check` 新增代码全净（存量 10 项不动）。
+- **零** commit / push / tag / PyPI；`__about__` 仍 0.3.0，版本号与冻结面重签随发版一并处理。

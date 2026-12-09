@@ -117,15 +117,15 @@ NovaKiosk / NovaSmart 两页实拍（1180×780 离屏出图，窄窗下自动收
 
 | 部分 | pyside-nova（迁出后） | pyside-orbit（现址） |
 |---|---|---|
-| QML | `Controls/NovaDataGrid.qml` → 17 行 `@orbit-forward` 薄壳 | `qml/Nova/Orbit/Controls/NovaDataGrid.qml`（1974 行，唯一物理实现） |
-| Python | `pyside_nova/datagrid/` → 转发 shim（`__init__.py`） | `pyside_orbit/datagrid/`（`model.py` 460 / `proxy.py` 921 行） |
+| QML | 转发壳已删（nova 1.19.0 / T69）；`Nova.Controls` 不再导出 `NovaDataGrid` | `qml/Nova/Orbit/Controls/NovaDataGrid.qml`（1974 行，唯一物理实现） |
+| Python | 转发 shim 已删（nova 1.19.0 / T69） | `pyside_orbit/datagrid/`（`model.py` 460 / `proxy.py` 921 行） |
 | demo | `examples/controls/datagrid_demo/` 已退场 | `examples/controls/datagrid_demo/`（`run.py`） |
 
 **为什么迁**：NovaDataGrid = TableView 真虚拟化 + Python `QAbstractTableModel` 管道 + 列级委托 /
 内联编辑 / 展开行 / 分组树 / Grid 视图，属提升控件，超出 Quasar 对标范畴。
 
-**用法（写法差异，务必注意）**：nova `Nova.Controls` 仍导出同名转发壳，因此**同一文件同时裸 import
-`Nova.Controls` 与 `Nova.Orbit` 时 `NovaDataGrid` 会歧义**，须用限定名：
+**用法（写法差异，务必注意）**：nova 1.19.0 / T69 起转发壳已退场，`Nova.Controls` 不再有同名类型，因此**同一文件同时裸 import
+`Nova.Controls` 与 `Nova.Orbit` 时 `NovaDataGrid` 也不会再歧义**；同文件仍建议用限定名明示来源：
 
 ```qml
 import Nova.Controls          // 原子组件（NovaBtn / NovaChip …）
@@ -134,8 +134,8 @@ Orbit.NovaDataGrid { width: 900; height: 420; title: "槽位监控" }
 ```
 
 ```python
-from pyside_orbit import init_orbit          # nova 侧仍可用 init_nova（软接入 orbit）
-from pyside_orbit.datagrid import (          # 或 pyside_nova.datagrid（转发 shim，同一类对象）
+from pyside_orbit import init_orbit          # 启动入口（内部自动 init_nova 底层）
+from pyside_orbit.datagrid import (          # nova 侧 pyside_nova.datagrid 已删，唯一实现在此
     NovaDataGridColumn, NovaDataGridModel, NovaDataGridFilterProxy,
     NovaDataGridPagedProxy, NovaDataGridPagination,
 )

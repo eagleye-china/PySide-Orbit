@@ -4,7 +4,8 @@
 T58（2026-12-09）自 pyside-nova `pyside_nova.datagrid` 整体迁入：NovaDataGrid 这一
 「提升控件」的唯一实现在 pyside-orbit（QML 真身 `Nova/Orbit/Controls/NovaDataGrid.qml`），
 其 Python 数据管道随迁，避免「组件在 orbit、数据层在 nova」的半拉子归属。
-nova 侧同名包降为转发 shim（`pyside_nova.datagrid` → 本包），旧代码零改动。
+nova 侧同名包当时降为转发 shim（`pyside_nova.datagrid` → 本包）以保旧代码零改动；
+**nova 1.19.0 / T69 起该 shim 已随转发壳整体退场**，请直接用 `pyside_orbit.datagrid`。
 
 与 QML 侧的 ``Nova.Orbit.NovaDataGrid`` 配套使用::
 

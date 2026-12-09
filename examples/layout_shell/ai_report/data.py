@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import random
 
-from pyside_nova.datagrid import SEVERITY_FIELD, NovaDataGridColumn
+from pyside_orbit.datagrid import SEVERITY_FIELD, NovaDataGridColumn
 
 STATE_LABELS = {0: "正常", 1: "预警", 2: "严重"}
 DEFAULT_ROWS = 240
