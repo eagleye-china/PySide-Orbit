@@ -18,6 +18,8 @@
 
 ```bash
 pip install pyside-orbit          # 运行环境：Python ≥ 3.10 · PySide6 ≥ 6.12.0
+
+> 开发与 CI 验证版本：**PySide6 6.12.1**（6.12 LTS 首个 patch）；最低兼容地板仍为 `PySide6>=6.12.0`。详见 [版本验证矩阵](docs/QT_COMPATIBILITY.md)。
 ```
 
 ## 🖼 演示与画廊

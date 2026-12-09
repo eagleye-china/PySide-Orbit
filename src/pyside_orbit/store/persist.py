@@ -16,6 +16,7 @@
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -202,12 +203,9 @@ class PersistPlugin:
             return False
 
     def _fail(self, store: Any, reason: str, detail: str = "") -> None:
-        try:
+        # store 可能已析构：记账 / 回调失败都不影响业务（ruff SIM105）
+        with contextlib.suppress(Exception):
             store._counters.note("persist_failures", f"{reason}: {detail}")
-        except Exception:  # noqa: BLE001 - store 已销毁时不计账
-            pass
         if self._on_failure is not None:
-            try:
+            with contextlib.suppress(Exception):
                 self._on_failure(PersistFailure(store.store_id, reason, detail))
-            except Exception:  # noqa: BLE001
-                pass

@@ -192,3 +192,27 @@
 - **复核**：`gen_api_freeze.py --check` **PASS**（指纹 `644cf64d96dfb13b` / 15 类型零漂移）·
   `check_all` **58/58 ALL GREEN** · pytest **229 → 234 passed** · `ruff` 新增全净。
 - **状态**：`__about__` 仍 `0.3.0`；**零**升版 / tag / PyPI。本改动随本次提交入库。
+
+## [Unreleased] — 12-09 19:4x · 开发环境升级 PySide6 6.12.1（地板不变）
+
+### 🔧 Changed
+- **本机 `pyside6_nova` 环境**升至 **PySide6 6.12.1 / Qt 6.12.1**（元包 / Addons / Essentials /
+  shiboken6 `6.12.1`，Pdf / WebEngine `6.12.1.140`）；**地板 `PySide6>=6.12.0` 不动**
+  （最低兼容线，6.12.1 天然满足；`QtQmlFeatures` 自 6.12.0 起提供）。
+- 新增 `docs/QT_COMPATIBILITY.md`（验证矩阵唯一事实源）；README 中英各加一行口径注。
+- 修净 `src/pyside_orbit/store/persist.py` 两处 `SIM105`（`try/except/pass` → `contextlib.suppress`），
+  兑现「新增必净」；`tests/test_store_persist.py` **12 passed**。
+- **史料性 `6.12.0` 不回改**：T70 CHANGELOG 段、`tests/test_qtqmlfeatures_contract.py` 的
+  「断言 6.12.0 现状」设计说明（6.12.1 复验 8/8 通过）、`resources_rc.py` 的 RCC 注释。
+
+### ✅ 6.12.1 实测复核（P0 合同测试是重点）
+- **P0 `test_qtqmlfeatures_contract.py` 8/8 PASS** —— 六条 QtQmlFeatures 硬事实**未漂移**。
+- `pytest tests -q` **234 passed** · `check_all` **58/58 ALL GREEN** ·
+  `gen_api_freeze --check` **PASS**（`644cf64d96dfb13b` / 15 类型零漂移）·
+  `examples/store/cart` 离屏 **6/6** · `NovaStore-可行性原型.py` **9/9**（性能判据不变）·
+  `ruff` 新增全净。
+- 冻结面 / QML / `__about__` 零改动（仍 `0.3.0`）。
+
+### ⚠️ 坑位 96
+见 `docs/QT_COMPATIBILITY.md §4`：pip 升级若遇 `~` 残留会删掉 `PySide6/__init__.py` 导致
+`DLL load failed`，须 `--force-reinstall --no-deps PySide6_Essentials==6.12.1` 恢复。

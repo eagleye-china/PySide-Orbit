@@ -18,6 +18,8 @@
 
 ```bash
 pip install pyside-orbit          # runtime: Python ≥ 3.10 · PySide6 ≥ 6.12.0
+
+> Verified on **PySide6 6.12.1** (Qt 6.12 LTS first patch); the runtime floor remains `PySide6>=6.12.0`. See [the verification matrix](docs/QT_COMPATIBILITY.md).
 ```
 
 ## 🚀 Quick Start
