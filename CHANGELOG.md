@@ -1,6 +1,17 @@
 # Changelog
 所有版本变更记录，遵循 [Semantic Versioning](https://semver.org/) 规范。
 
+## [Unreleased] — 12-10 19:5x · NovaSegmented hover Neon 辉光（零冻结面漂移）
+
+> 伙伴两问触发全库 hover 审计：Neon 此前只落在 nova 仓的 `NovaToggle`/`NovaCheckbox`/`NovaRadio`，跨仓的 `NovaSegmented`（三象切换器）作为同族离散选择控件漏了——命中区是 `opacity:0` 的 NovaBtn、滑块纯 `Rectangle`，hover 零可见反馈。补齐。
+
+### ✨ Improved
+- `NovaSegmented.qml`：加私有 `readonly bool _hovered`（透明 `hoverMa`：`acceptedButtons:Qt.NoButton` 只探 hover、不吞 NovaBtn 点击/键盘契约，`z:10`），滑块加 **Neon 三层同心柔光**——内→外 alpha `.24/.13/.07`、按 `_thumbD×3.0`、三层 `100%/74%/50%`、400ms `Easing.OutQuart` + scale `.7→1`、静态全隐；thumb `z:1` 压在辉光之上。与 nova 仓三件语言统一。
+- **零漂移**：`_` 私有不进冻结面（orbit 15 类型），零新增公开成员。
+
+### ✅ 验证
+- 离屏 QTest 真 `mouseMove`：`_hovered=False→True→False`、辉光 alpha `[]→[0.07,0.13,0.24]→[]`（硬取证）+ 亮色截图目检（辉光不遮文字）；orbit `check_all` **58/58** · qmllint 0 error、warning 与基线一致零新增。零 commit/push/tag/PyPI。
+
 ## [0.1.0] - 2026-12-04
 ### ✨ Features
 - 初始版本发布，搭建完整的企业级工程骨架。

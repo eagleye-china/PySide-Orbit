@@ -64,6 +64,11 @@ Item {
     property bool disable: false
     property bool readonly: false
 
+    // hover 输入层→视觉层桥梁：`_` 私有，不进冻结面（_is_public 排除下划线前缀）。
+    // 命中区是 opacity:0 的 NovaBtn（点击/键盘有效但视觉反馈被隐藏），故另设透明
+    // hit-free MouseArea 只探 hover、不吞点击，驱动滑块的三层霓虹辉光。
+    readonly property bool _hovered: hoverMa.containsMouse
+
     // ── 外观 ──────────────────────────────────────────────────
     property string size: "md"               // sm | md | lg
     property bool dense: false
@@ -195,9 +200,46 @@ Item {
         border.width: 1
         border.color: root.tint
         opacity: root.disable ? 0.6 : 1
+        z: 1  // 三层：辉光(0) < 滑块(1) < 文字(2)；滑块压住柔光、文字压住滑块
         Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 160 } }
+    }
+
+    // hover 霓虹辉光（Neon · 选型定稿）：与 NovaToggle/Checkbox/Radio 同款三层同心柔光，
+    // 由内到外 alpha .24/.13/.07、直径按 thumb 高度 ×3.0、三层 100%/74%/50%，
+    // 400ms OutQuart + scale 0.7→1 展开；静态全隐。消费私有 _hovered。
+    // 分段条是横向胶囊，辉光取 thumb 高度作基准（避免按宽度撑出整条光带）。
+    Item {
+        anchors.centerIn: thumb
+        visible: thumb.visible
+        width: root._thumbD * 3.0; height: width
+        z: 0  // 辉光在滑块(z:1)与文字层(z:2)之下，只从滑块四周透出
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b,
+                           root._hovered && !root.disable && !root.readonly ? 0.07 : 0)
+            Behavior on color { ColorAnimation { duration: 400; easing.type: Easing.OutQuart } }
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.width * 0.74; height: width
+            radius: width / 2
+            color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b,
+                           root._hovered && !root.disable && !root.readonly ? 0.13 : 0)
+            Behavior on color { ColorAnimation { duration: 400; easing.type: Easing.OutQuart } }
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.width * 0.5; height: width
+            radius: width / 2
+            color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b,
+                           root._hovered && !root.disable && !root.readonly ? 0.24 : 0)
+            Behavior on color { ColorAnimation { duration: 400; easing.type: Easing.OutQuart } }
+        }
+        scale: (root._hovered && !root.disable && !root.readonly) ? 1 : 0.7
+        Behavior on scale { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
     }
 
     // ── 分段命中区（复用库内 NovaBtn，零手搓交互；不参与焦点、不重复上报）──
@@ -206,6 +248,7 @@ Item {
         anchors.fill: parent
         anchors.margins: root._inset
         spacing: 0
+        z: 2  // 文字/图标压在滑块(z:1)之上：修复选中段文字被白色 thumb 盖住
         Repeater {
             model: root._items
             delegate: Item {
@@ -264,6 +307,16 @@ Item {
                 }
             }
         }
+    }
+
+    // hover 探测层：置于最上层只探 containsMouse；acceptedButtons 置 NoButton 使点击
+    // 穿透到下方 NovaBtn 命中区（复用其键盘/禁用/点击契约，零手搓交互）。
+    MouseArea {
+        id: hoverMa
+        anchors.fill: parent
+        hoverEnabled: !root.disable && !root.readonly
+        acceptedButtons: Qt.NoButton
+        z: 10
     }
 
     // 焦点环（键盘模态可见；offset 2 = 外扩，不与轨道描边重叠）
