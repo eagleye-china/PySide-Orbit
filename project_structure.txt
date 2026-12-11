@@ -1,0 +1,190 @@
+﻿pyside-orbit/
+├─ api/
+|   ├─ orbit-api-0.2.0.json
+|   └─ orbit-api-0.3.0.json
+├─ docs/
+|   ├─ screenshots/
+|   ├─ ENTERPRISE_STACK.md
+|   ├─ MIGRATION_FROM_NOVA.md
+|   ├─ QT_COMPATIBILITY.md
+|   ├─ STORE.md
+|   └─ STORE_MIGRATION.md
+├─ examples/
+|   ├─ controls/
+|   |   └─ datagrid_demo/
+|   |       ├─ data.py
+|   |       ├─ main.qml
+|   |       ├─ README.md
+|   |       ├─ run.py
+|   |       └─ verify_offscreen.py
+|   ├─ enterprise/
+|   |   └─ taskboard/
+|   |       ├─ main.qml
+|   |       ├─ run.py
+|   |       └─ verify_offscreen.py
+|   ├─ gallery/
+|   |   ├─ layout_shells.py
+|   |   └─ layout_shells.qml
+|   ├─ layout_shell/
+|   |   ├─ agent/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   ├─ ai_report/
+|   |   |   ├─ data.py
+|   |   |   ├─ main.qml
+|   |   |   ├─ pipeline.py
+|   |   |   ├─ README.md
+|   |   |   └─ run.py
+|   |   ├─ chat/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   ├─ copilot/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   ├─ de/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   ├─ desktop/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   ├─ flex_layout/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   ├─ incubator/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   ├─ mobile/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   ├─ orbit/
+|   |   |   ├─ main.qml
+|   |   |   └─ run.py
+|   |   └─ setup_wizard/
+|   |       ├─ main.qml
+|   |       └─ run.py
+|   └─ store/
+|       └─ cart/
+|           ├─ main.qml
+|           ├─ README.md
+|           ├─ run.py
+|           ├─ store.py
+|           └─ verify_offscreen.py
+├─ scripts/
+|   ├─ audit_showcase.py
+|   ├─ check_a11y.py
+|   ├─ check_all.py
+|   ├─ gen_api_freeze.py
+|   ├─ verify_demos.py
+|   └─ verify_gallery.py
+├─ src/
+|   ├─ pyside_orbit/
+|   |   ├─ bridge/
+|   |   |   ├─ __init__.py
+|   |   |   ├─ facade.py
+|   |   |   └─ validators.py
+|   |   ├─ datagrid/
+|   |   |   ├─ __init__.py
+|   |   |   ├─ model.py
+|   |   |   └─ proxy.py
+|   |   ├─ db/
+|   |   |   ├─ __init__.py
+|   |   |   ├─ config.py
+|   |   |   ├─ database.py
+|   |   |   ├─ driver.py
+|   |   |   ├─ errors.py
+|   |   |   ├─ migrations.py
+|   |   |   ├─ pending.py
+|   |   |   └─ sqlalchemy_driver.py
+|   |   ├─ models/
+|   |   |   ├─ __init__.py
+|   |   |   ├─ delta.py
+|   |   |   └─ record_model.py
+|   |   ├─ qml/
+|   |   |   ├─ Nova/
+|   |   |   |   └─ Orbit/
+|   |   |   |       ├─ Controls/
+|   |   |   |       |   ├─ NovaDataGrid.qml
+|   |   |   |       |   └─ NovaSegmented.qml
+|   |   |   |       ├─ LayoutShell/
+|   |   |   |       |   ├─ NovaAgent.qml
+|   |   |   |       |   ├─ NovaAIReport.qml
+|   |   |   |       |   ├─ NovaChat.qml
+|   |   |   |       |   ├─ NovaCopilot.qml
+|   |   |   |       |   ├─ NovaDE.qml
+|   |   |   |       |   ├─ NovaDesktop.qml
+|   |   |   |       |   ├─ NovaFlexLayout.qml
+|   |   |   |       |   ├─ NovaIncubator.qml
+|   |   |   |       |   ├─ NovaKiosk.qml
+|   |   |   |       |   ├─ NovaMobile.qml
+|   |   |   |       |   ├─ NovaOrbit.qml
+|   |   |   |       |   ├─ NovaSetupWizard.qml
+|   |   |   |       |   └─ NovaSmart.qml
+|   |   |   |       └─ qmldir
+|   |   |   └─ main.qml
+|   |   ├─ repositories/
+|   |   |   ├─ __init__.py
+|   |   |   ├─ audit.py
+|   |   |   └─ base.py
+|   |   ├─ resources/
+|   |   |   ├─ icons/
+|   |   |   ├─ __init__.py
+|   |   |   ├─ resources.qrc
+|   |   |   └─ resources_rc.py
+|   |   ├─ runtime/
+|   |   |   ├─ __init__.py
+|   |   |   └─ crashguard.py
+|   |   ├─ store/
+|   |   |   ├─ __init__.py
+|   |   |   ├─ audit.py
+|   |   |   ├─ base.py
+|   |   |   ├─ budget.py
+|   |   |   ├─ context.py
+|   |   |   ├─ decorators.py
+|   |   |   ├─ errors.py
+|   |   |   ├─ guard.py
+|   |   |   ├─ harness.py
+|   |   |   ├─ persist.py
+|   |   |   ├─ registry.py
+|   |   |   └─ scan.py
+|   |   ├─ workers/
+|   |   |   ├─ __init__.py
+|   |   |   └─ task.py
+|   |   ├─ __about__.py
+|   |   ├─ __init__.py
+|   |   └─ main.py
+|   └─ pyside_orbit.egg-info/
+|       ├─ dependency_links.txt
+|       ├─ PKG-INFO
+|       ├─ requires.txt
+|       ├─ SOURCES.txt
+|       └─ top_level.txt
+├─ tests/
+|   ├─ conftest.py
+|   ├─ test_ai_report_signature.py
+|   ├─ test_api_freeze_members.py
+|   ├─ test_api_freeze_version_gate.py
+|   ├─ test_app_icons.py
+|   ├─ test_datagrid_data_layer.py
+|   ├─ test_demo_window_icons.py
+|   ├─ test_enterprise_db.py
+|   ├─ test_enterprise_facade.py
+|   ├─ test_enterprise_layering.py
+|   ├─ test_enterprise_migrations.py
+|   ├─ test_enterprise_models.py
+|   ├─ test_enterprise_repositories.py
+|   ├─ test_enterprise_runtime.py
+|   ├─ test_enterprise_workers.py
+|   ├─ test_qtqmlfeatures_contract.py
+|   ├─ test_segmented_control.py
+|   ├─ test_shell_app_icons.py
+|   ├─ test_store_core.py
+|   ├─ test_store_governance.py
+|   └─ test_store_persist.py
+├─ CHANGELOG.md
+├─ HOW_TO_PUBLISH.md
+├─ LICENSE
+├─ MANIFEST.in
+├─ project_structure.txt
+├─ pyproject.toml
+├─ README.md
+└─ README_zh.md

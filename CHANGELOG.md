@@ -1,6 +1,20 @@
 # Changelog
 所有版本变更记录，遵循 [Semantic Versioning](https://semver.org/) 规范。
 
+## [Unreleased] — 12-10 20:5x · NovaSegmented 选中段文字遮挡回归修复（零冻结面漂移）
+
+> 伙伴截图实证：三象切换器选中段（亮色）**白字被白色滑块盖住**。伙伴同时要求「hover 断链的都补上」，本轮做全库 id 级审计 + 本仓回归修复。
+
+### 🐛 Fixed（z 三层定稿）
+- **根因**：19:5x 补 Neon 时按「主体 `z:1` + 前景 `z:2`」升了 `thumb`，却漏把文字层 `segRow` 抬上来（默认 `z:0`）；MEMORY 记过的 **z 分层坑在 segmented 复发** —— 主体提 z 后须顺查所有锚定其上的前景子元素一并提 z。
+- **修法**：明确三层 **辉光 `z:0` < 滑块 `z:1` < 文字/图标 `segRow z:2`**；辉光只在滑块四周透出、不外溢，选中段文字压在滑块之上。hit-free hover 探测层 `hoverMa`（`acceptedButtons: Qt.NoButton`、`z:10`）保持只探 hover 不吞 `NovaBtn` 点击/键盘契约。
+- **账实说明**：该 z 三层修复**已在 HEAD 中**（会话间既成事实，orbit 工作树干净），本轮为幂等重写并按事实补账，不虚报为新提交。
+
+### ✅ 验证
+- 亮 / 深空 / 暗三档右上角特写截图（`output/crop_toggle_demo*.png`）逐张 `ViewImage` 目检：「亮色」「深空」「暗色」三段选中文字完整清晰、滑块未盖字、辉光不外溢。
+- 全库 hover id 级审计后断链归零（本仓 5 件 Neon 之一；nova 仓剩余 `NovaChip` 已补，详见 `pyside-nova/CHANGELOG.md` 同日段）；`NovaMenu` 误判改动已回退零 diff。
+- orbit `check_all` **58/58** · 冻结面 **15 类型零漂移** · 改动文件 qmllint **0 error、warning 与 HEAD 基线相等（零新增）** · `verify_offscreen.py` PASS（Qt 0/0/0）。零 commit/push/tag/PyPI。
+
 ## [Unreleased] — 12-10 19:5x · NovaSegmented hover Neon 辉光（零冻结面漂移）
 
 > 伙伴两问触发全库 hover 审计：Neon 此前只落在 nova 仓的 `NovaToggle`/`NovaCheckbox`/`NovaRadio`，跨仓的 `NovaSegmented`（三象切换器）作为同族离散选择控件漏了——命中区是 `opacity:0` 的 NovaBtn、滑块纯 `Rectangle`，hover 零可见反馈。补齐。
